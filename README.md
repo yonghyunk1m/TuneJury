@@ -12,10 +12,11 @@
 <span style="white-space:nowrap;">[Yinghao Ma](https://nicolaus625.github.io/)<sup>♯♯</sup></span>&nbsp;·
 <span style="white-space:nowrap;">[Junghyun Koo](https://www.linkedin.com/in/junghyun-koo-525a31251/)<sup>♮</sup></span>&nbsp;·
 <span style="white-space:nowrap;">[Koichi Saito](https://www.linkedin.com/in/koichisaito0418/?locale=ja)<sup>♮</sup></span>&nbsp;·
+<span style="white-space:nowrap;">[Zhi Zhong](https://www.linkedin.com/in/zhongzhiaudio/)<sup>♭♮</sup></span>&nbsp;·
 <span style="white-space:nowrap;">[Yuki Mitsufuji](https://www.yukimitsufuji.com/)<sup>♮</sup></span>&nbsp;·
 <span style="white-space:nowrap;">[Chris Donahue](https://chrisdonahue.com/)<sup>♭</sup></span>
 
-<sub><sup>♭</sup>Carnegie Mellon University&nbsp;·&nbsp;<sup>♮</sup>Sony AI&nbsp;·&nbsp;<sup>♯</sup>Georgia Tech&nbsp;·&nbsp;<sup>♭♭</sup>KAIST&nbsp;·&nbsp;<sup>♮♮</sup>Peking University&nbsp;·&nbsp;<sup>♯♯</sup>Queen Mary University of London</sub>
+<sub><sup>♭</sup>Carnegie Mellon University&nbsp;·&nbsp;<sup>♮</sup>Sony AI&nbsp;·&nbsp;<sup>♭♮</sup>Sony Group Corporation&nbsp;·&nbsp;<sup>♯</sup>Georgia Tech&nbsp;·&nbsp;<sup>♭♭</sup>KAIST&nbsp;·&nbsp;<sup>♮♮</sup>Peking University&nbsp;·&nbsp;<sup>♯♯</sup>Queen Mary University of London</sub>
 
 <br/>
 
@@ -191,7 +192,7 @@ The encoders are loaded automatically on first use:
   title         = {TuneJury: An Open Metric for Improving Music Generation Preference Alignment},
   author        = {Kim, Yonghyun and Lee, Junwon and Xia, Haiwen and
                    Ma, Yinghao and Koo, Junghyun and Saito, Koichi and
-                   Mitsufuji, Yuki and Donahue, Chris},
+                   Zhong, Zhi and Mitsufuji, Yuki and Donahue, Chris},
   year          = {2026},
   eprint        = {2606.17006},
   archivePrefix = {arXiv},

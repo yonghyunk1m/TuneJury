@@ -62,6 +62,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tunejury import Scorer
 
 
+def _load_scorer(checkpoint: str):
+    """Return the scorer matching the checkpoint's encoder stack.
+
+    The released checkpoints read LAION-CLAP and MERT features. The
+    encoder-swap probe (``tunejury_muq_leave_MA.pt``) reads MuQ-MuLan-large
+    instead, which is a 1024-d input and a differently named head. Both are
+    distinguishable from the checkpoint alone, so no flag is needed.
+    """
+    import torch
+
+    state = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    if isinstance(state, dict) and "state_dict" in state:
+        state = state["state_dict"]
+    if any(k.startswith("score.") for k in state):
+        from tunejury.score_muq import MuQScorer
+
+        return MuQScorer.from_pretrained(checkpoint)
+    return Scorer.from_pretrained(checkpoint)
+
+
 def _spearman(a: np.ndarray, b: np.ndarray) -> float:
     ra, rb = a.argsort().argsort(), b.argsort().argsort()
     ra = ra - ra.mean()
@@ -179,7 +199,7 @@ def _musicality_srcc(
 def evaluate(args: argparse.Namespace) -> dict:
     bench_root = Path(args.bench_root)
     bench = _check_bench_root(bench_root)
-    scorer = Scorer.from_pretrained(args.checkpoint)
+    scorer = _load_scorer(args.checkpoint)
 
     results = {}
     results["PAM"] = _musicality_srcc(

@@ -550,8 +550,14 @@ python -m eval.cmi_rewardbench \
     --bench-root /path/to/CMI-RewardBench
 ```
 
-The encoder choice is read from the checkpoint sidecar `.json` (no
-`--feature-stack` flag on `eval/cmi_rewardbench.py`).
+The encoder stack is detected from the checkpoint itself, so there is no
+`--feature-stack` flag. A MuQ-MuLan head is served by
+`tunejury.score_muq.MuQScorer`, which truncates audio to 120 s. That cap is
+the one behind the reported encoder-swap numbers, and shortening it moves
+them: at 9 s the MusicEval SRCC drops from `0.7848` to `0.7574`.
+
+This variant needs the `muq` package (`pip install muq`), which the released
+CLAP+MERT checkpoints do not require.
 
 ### 5.4 AIME held-out per-axis (Table `aime_per_axis`)
 

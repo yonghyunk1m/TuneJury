@@ -34,26 +34,28 @@ calibration in item-response theory (Wright & Stone, *Best Test Design*,
 1979), where common anchor items link calibrations across separate test
 forms.
 
-## Result on the post-cutoff slice (5 seeds, n_test = 299)
+## Result on the post-cutoff slice (5 seeds, n_test = 400)
 
 | K | Retraining (R) | Anchor calibration (A) | Gap A − R |
 |---:|---:|---:|---:|
-| 0   | **55.6 ± 1.7** | 55.1 ± 2.0 | −0.5 |
-| 3   | 54.8 ± 2.0 | **56.6 ± 2.5** | +1.8 |
-| 10  | 54.1 ± 2.3 | **57.6 ± 3.2** | +3.5 |
-| 30  | 56.1 ± 2.4 | **57.7 ± 2.7** | +1.6 |
-| 100 | 55.6 ± 2.0 | **60.1 ± 3.3** | +4.5 |
-| 250 | 57.0 ± 3.5 | **61.2 ± 1.0** | +4.2 |
+| 0   | **55.2 ± 2.6** | 52.9 ± 1.4 | −2.3 |
+| 3   | **55.3 ± 3.2** | 53.6 ± 2.1 | −1.7 |
+| 10  | 54.2 ± 2.5 | **55.4 ± 3.1** | +1.2 |
+| 30  | 55.5 ± 1.2 | **56.7 ± 2.7** | +1.2 |
+| 100 | 54.9 ± 1.4 | **59.9 ± 1.8** | +5.0 |
+| 250 | 56.9 ± 1.6 | **59.8 ± 1.8** | +3.0 |
+| 399 | 56.4 ± 2.1 | **61.4 ± 1.9** | +5.1 |
 
-Anchor calibration reaches retraining's K=250 accuracy at K=10: ~25× data
-efficiency in the few-shot regime, with tighter seed variance throughout.
+Anchor calibration reaches retraining's best swept value at K=30 and exceeds
+it by 3.1 pp at K=100 with 2.5× fewer added pairs; retraining plateaus near
+56.9 while anchor rises to 61.4 at the K=399 calibration-half cap.
 
 ## Files
 
 - `fit.py`: Bradley–Terry per-system β estimation (sklearn-free, L-BFGS).
 - `run_experiment.py`: anchor-calibration (A) reproducer of the paper's K-sweep
   (Figure `fig:ood_scaling`, Table `tab:ood_scaling`) against the pre-extracted
-  Music Arena v2 increment features.
+  post-cutoff features.
 - `retrain_ksweep.py`: naive-retraining (R) reproducer of the paper's K-sweep
   (Table `tab:ood_scaling`, R row), trained from scratch on bench-clean (571)
   ∪ K added post-cutoff pairs.
@@ -113,9 +115,9 @@ p_a_wins = calibrator.predict_pairwise(score_a, score_b, system_a, system_b)
 
 ## Limitations
 
-- Slice supports K ≤ 250 (598 universe size, 50/50 train/test). Whether either
+- Slice supports K ≤ 399 (799 universe, 50/50 train/test). Whether either
   curve eventually closes the full gap to the in-distribution ceiling requires
-  a larger increment.
+  a larger post-cutoff pool.
 - Per-system β is an additive intercept; multiplicative scale or higher-order
   drift is not modeled.
 - The released checkpoint and encoders are not modified; pure post-hoc

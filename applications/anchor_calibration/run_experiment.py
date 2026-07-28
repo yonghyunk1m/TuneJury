@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tunejury.model import TuneJury  # noqa: E402
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-K_VALUES = [0, 3, 10, 30, 100, 250]
+K_VALUES = [0, 3, 10, 30, 100, 250, 399]
 SEEDS = [0, 1, 2, 3, 4]
 # In-distribution reference system pinned at beta=0 for identifiability
 # (anchors the score scale to its training-time meaning). Results are stable
@@ -77,11 +77,6 @@ def main() -> None:
         help="MusicArena feature cache directory (per-pair .pt files)",
     )
     parser.add_argument(
-        "--increment-split",
-        required=True,
-        help="MusicArena_v2_increment.json (post-cutoff UUIDs)",
-    )
-    parser.add_argument(
         "--label-csv",
         required=True,
         help="ma_postcut_scored.csv (CSV labels per UUID)",
@@ -90,7 +85,6 @@ def main() -> None:
     args = parser.parse_args()
 
     feat_dir = Path(args.feat_dir)
-    increment = json.loads(Path(args.increment_split).read_text())
     csv_rows = list(csv.DictReader(open(args.label_csv)))
     csv_label = {
         r["battle_id"]: 1 if r["preference"] == "A" else 0 for r in csv_rows
@@ -98,10 +92,9 @@ def main() -> None:
     csv_system = {
         r["battle_id"]: (r["system_a"], r["system_b"]) for r in csv_rows
     }
+    # full 799-pair slice from the label CSV
     universe = [
-        u
-        for u in increment["new_uuids"]
-        if u in csv_label and (feat_dir / f"{u}.pt").exists()
+        u for u in csv_label if (feat_dir / f"{u}.pt").exists()
     ]
     print(f"universe size: {len(universe)}")
 
@@ -121,8 +114,9 @@ def main() -> None:
             rng = random.Random(seed)
             shuf = universe.copy()
             rng.shuffle(shuf)
-            train_uuids = shuf[:299]
-            test_uuids = shuf[299:598]
+            n_cal = len(universe) // 2
+            train_uuids = shuf[:n_cal]
+            test_uuids = shuf[n_cal:]
 
             calibrator = AnchorCalibrator(l2=1.0)
             if K > 0:

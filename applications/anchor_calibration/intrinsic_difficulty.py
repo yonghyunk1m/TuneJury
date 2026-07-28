@@ -61,13 +61,8 @@ def main() -> None:
     parser.add_argument("--feat-dir-apr", required=True)
     parser.add_argument("--bench-test", required=True,
                         help="JSON list of bench_clean test UUIDs")
-    parser.add_argument("--increment-uuids", required=True,
-                        help="JSON list of Feb-Mar increment UUIDs")
     parser.add_argument("--label-csv", required=True,
-                        help="ma_postcut_scored.csv; restricts the Feb-Mar "
-                             "universe to the 598 anchor-calibration pairs "
-                             "(incr ∩ csv-decisive), matching paper "
-                             "Section A.D.")
+                        help="ma_postcut_scored.csv (the 799-pair Feb-Mar slice)")
     parser.add_argument("--raw-april-dir", default=None,
                         help="raw April battle_data dir; if given, also reports "
                              "TIE/BOTH_BAD fractions on the human side")
@@ -81,15 +76,13 @@ def main() -> None:
         p.requires_grad_(False)
 
     bench = json.loads(Path(args.bench_test).read_text())
-    incr = json.loads(Path(args.increment_uuids).read_text())
-    if isinstance(incr, dict):
-        incr = incr["new_uuids"]
+    if isinstance(bench, dict):
+        bench = bench["test"]
     import csv as _csv
-    csv_decisive = {
+    incr = [
         r["battle_id"] for r in _csv.DictReader(open(args.label_csv))
         if r.get("preference") in ("A", "B")
-    }
-    incr = [u for u in incr if u in csv_decisive]
+    ]
     apr_uuids = sorted(p.stem for p in Path(args.feat_dir_apr).glob("*.pt"))
 
     print("Scoring bench_clean.test (decisive subset)...")

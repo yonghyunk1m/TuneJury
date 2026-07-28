@@ -5,7 +5,7 @@ in-distribution baseline row).
 The earlier `intrinsic_difficulty.py` script reported the bench-clean
 Music Arena decisive subset (n=20 after the 1,340-uuid CMI-RewardBench
 removal) as the in-distribution reference. That subset is too small to
-be a robust comparison anchor versus the 598-pair Feb-Mar and 397-pair
+be a robust comparison anchor versus the 799-pair Feb-Mar and 397-pair
 April post-cutoff slices. This script computes the same statistics on
 the full 4-dataset held-out test (n=2,035 non-tie pairs), which is the
 baseline reported in Table `intrinsic_difficulty` of the paper.

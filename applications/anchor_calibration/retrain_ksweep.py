@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tunejury.model import TuneJury  # noqa: E402
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-K_VALUES = [0, 3, 10, 30, 100, 250]
+K_VALUES = [0, 3, 10, 30, 100, 250, 399]
 SEEDS = [0, 1, 2, 3, 4]
 
 
@@ -139,7 +139,6 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--feat-dir", required=True, help="MusicArena features cache (shared by bench-clean and post-cutoff)")
     ap.add_argument("--bench-split", required=True, help="MusicArena-random_split_bench_clean.json")
-    ap.add_argument("--increment-split", required=True, help="MusicArena_v2_increment.json")
     ap.add_argument("--label-csv", required=True, help="ma_postcut_scored.csv")
     ap.add_argument("--out", default="results/ood_retrain.json")
     ap.add_argument("--patience", type=int, default=30)
@@ -148,15 +147,14 @@ def main() -> None:
 
     feat_dir = Path(args.feat_dir)
     bench = json.loads(Path(args.bench_split).read_text())
-    increment = json.loads(Path(args.increment_split).read_text())
     csv_rows = list(csv.DictReader(open(args.label_csv)))
     csv_label = {r["battle_id"]: r["preference"] for r in csv_rows}
 
     bench_train_uuids = bench["train"]
     bench_val_uuids = bench["valid"]
+    # full 799-pair slice from the label CSV
     universe = [
-        u for u in increment["new_uuids"]
-        if u in csv_label and (feat_dir / f"{u}.pt").exists()
+        u for u in csv_label if (feat_dir / f"{u}.pt").exists()
     ]
     print(f"bench train: {len(bench_train_uuids)}, bench val: {len(bench_val_uuids)}, universe: {len(universe)}", flush=True)
 
@@ -181,8 +179,9 @@ def main() -> None:
             rng = random.Random(seed)
             shuf = universe.copy()
             rng.shuffle(shuf)
-            train_uuids = shuf[:299]
-            test_uuids = shuf[299:598]
+            n_cal = len(universe) // 2
+            train_uuids = shuf[:n_cal]
+            test_uuids = shuf[n_cal:]
 
             # Build training pool
             train_recs = list(bench_train_recs)

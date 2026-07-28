@@ -6,16 +6,16 @@ split) to bound how much within-month memorization vs. cross-month
 generalization is happening.
 
 Paper §A.D finding: April raw agreement is already ~64% (K=0: 64.0),
-materially higher than the 0.551 raw on the Feb-Mar 598-pair anchor
-universe. Anchor calibration fit on Feb-Mar does NOT transfer to April
-at small K (K=30 regresses ~2.9pp below raw to 61.1 +/- 3.5); the
-cross-month curve only recovers to baseline (64.2 +/- 1.2) at K=598.
+materially higher than the 0.537 raw on the 799-pair Feb-Mar slice.
+Anchor calibration fit on Feb-Mar does NOT transfer to April at small K
+(K=30 regresses ~2.9pp below raw to 61.1 +/- 3.5); the cross-month
+curve only recovers to baseline (64.5) at the full slice, K=799.
 The within-April 50/50 sanity probe is flat across K (raw 63.4,
 K=200 63.3, n_test=199). Per-system biases are month-specific.
 
 Inputs:
   --checkpoint        released TuneJury head weights
-  --feat-dir          MusicArena feature cache (Feb-Mar pairs, 598 anchor-eligible)
+  --feat-dir          MusicArena feature cache (Feb-Mar pairs)
   --label-csv         Feb-Mar CSV labels
   --april-feat-dir    April feature cache (397 decisive pairs)
   --april-meta-dir    April companion JSONs with model_a/model_b
@@ -115,7 +115,7 @@ def main() -> None:
         apr_system[u] = (meta["model_a"], meta["model_b"])
     print(f"April scored: {len(apr_uuids)}")
 
-    K_TOTAL = [0, 30, 100, 200, 300, 598]
+    K_TOTAL = [0, 30, 100, 200, 300, 598, 799]
     SEEDS = list(range(10))
 
     out = {"cross_month": defaultdict(list), "within_april": defaultdict(list)}

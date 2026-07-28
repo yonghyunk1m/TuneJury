@@ -287,11 +287,10 @@ For Mode 3 the MAD compute script (`applications/mode3_expert_iter/mad_compute.p
 
 ### 2.6 Post-cutoff Music Arena slice (Anchor calibration prerequisite)
 
-§10 anchor calibration uses a 598-pair post-cutoff Music Arena slice (Feb–Mar 2026) plus a 397-pair April 2026 cross-month slice. These are drawn from `huggingface.co/datasets/music-arena/music-arena-dataset` configs `2026_02`, `2026_03`, and `2026_04`.
+§10 anchor calibration uses the 799-pair post-cutoff Music Arena slice (Feb–Mar 2026, every decisive pair with released audio) plus a 397-pair April 2026 cross-month slice. These are drawn from `huggingface.co/datasets/music-arena/music-arena-dataset` configs `2026_02`, `2026_03`, and `2026_04`.
 
 The repository ships:
 
-- `data/splits/MusicArena_v2_increment.json`: the 598 Feb-Mar `new_uuids` (small JSON, top-level `{"new_uuids": [<uuid>, ...]}`).
 - `data/labels/ma_postcut_scored.csv`: the pairwise vote CSV with columns `battle_id` (UUID), `preference` (`A` or `B`, ties excluded), `system_a`, `system_b` (generator tags).
 
 The post-cutoff features (CLAP/MERT `.pt` blobs, same schema as `data/processed_features/`) are **not** in the git tree on a fresh clone. Re-extract them from the upstream HF audio via `data/extract_features.py` against the Feb-Mar audio pool and pass the output directory as `--feat-dir`. The April cross-month equivalents go under `--april-feat-dir`/`--april-meta-dir`. (A pre-extracted bundle for Music Arena post-cutoff is planned as part of the `TuneJury/tune-jury-features` Hugging Face release described in §2.0; until that is published, local re-extraction is the only option.)
@@ -816,16 +815,15 @@ Full instructions in [`applications/anchor_calibration/README.md`](../applicatio
 **Anchor calibration prerequisites** (see §2.6 for the full data-preparation recipe):
 
 - §1 Setup completed; `checkpoints/tunejury.pt` resolved (md5 `0524e60900e5ee3c4046e599f613b466`).
-- `data/splits/MusicArena_v2_increment.json` and `data/labels/ma_postcut_scored.csv` are committed in the repository.
-- Pre-extracted CLAP/MERT features for the 598 Feb-Mar post-cutoff Music Arena pairs and the 397 April cross-month pairs are required; see §2.6 for the extraction recipe. Replace `/path/to/musicarena/features` and `/path/to/april/{features,json}` with your local feature dirs in the commands below.
+- `data/labels/ma_postcut_scored.csv` is committed in the repository.
+- Pre-extracted CLAP/MERT features for the 799 Feb-Mar post-cutoff Music Arena pairs and the 397 April cross-month pairs are required; see §2.6 for the extraction recipe. Replace `/path/to/musicarena/features` and `/path/to/april/{features,json}` with your local feature dirs in the commands below.
 
 ```bash
-# Headline anchor (A) row: K-sweep on the 598-pair Feb-Mar post-cutoff slice,
-# 50/50 held-out split, 5 seeds, K ∈ {0, 3, 10, 30, 100, 250}
+# Headline anchor (A) row: K-sweep on the 799-pair Feb-Mar post-cutoff slice,
+# 50/50 held-out split, 5 seeds, K ∈ {0, 3, 10, 30, 100, 250, 399}
 python -m applications.anchor_calibration.run_experiment \
     --checkpoint checkpoints/tunejury.pt \
     --feat-dir /path/to/musicarena/features \
-    --increment-split data/splits/MusicArena_v2_increment.json \
     --label-csv data/labels/ma_postcut_scored.csv \
     --out results/ood_repro.json
 
@@ -834,7 +832,6 @@ python -m applications.anchor_calibration.run_experiment \
 python -m applications.anchor_calibration.retrain_ksweep \
     --feat-dir /path/to/musicarena/features \
     --bench-split data/splits/MusicArena-random_split_bench_clean.json \
-    --increment-split data/splits/MusicArena_v2_increment.json \
     --label-csv data/labels/ma_postcut_scored.csv \
     --out results/ood_retrain.json
 
@@ -860,7 +857,7 @@ python -m applications.anchor_calibration.intrinsic_difficulty \
     --feat-dir-fm    /path/to/musicarena/features_feb_mar \
     --feat-dir-apr   /path/to/musicarena/features_april \
     --bench-test     data/splits/MusicArena-random_split_bench_clean.json \
-    --increment-uuids data/splits/MusicArena_v2_increment.json
+    --label-csv      data/labels/ma_postcut_scored.csv
 python -m applications.anchor_calibration.postcut_diagnostics \
     --checkpoint     checkpoints/tunejury.pt \
     --feat-dir       /path/to/musicarena/features \
@@ -872,41 +869,43 @@ python -m applications.anchor_calibration.heldout_margin \
     --test_ids     data/splits/test.txt
 
 # "No catastrophic forgetting" probe (§A.D): naive-retraining baseline
-# trained from scratch on bench_clean (571) ∪ Feb-Mar (598) ∪ April (397),
-# evaluated on three held-out partitions (3 seeds). Backs the "+5 pp
-# Feb-Mar, +7 pp April, bench-clean within noise" claim in the paper.
+# trained from scratch on bench_clean (571) ∪ Feb-Mar (799) ∪ April (397),
+# evaluated on three held-out partitions (10 seeds). Backs the "+10 pp
+# Feb-Mar, +14 pp April, bench-clean within noise" claim in the paper.
 python -m applications.anchor_calibration.retrain_forgetting \
     --feat-dir-fm     /path/to/musicarena/features_feb_mar \
     --feat-dir-apr    /path/to/musicarena/features_april \
     --bench-split     data/splits/MusicArena-random_split_bench_clean.json \
-    --increment-split data/splits/MusicArena_v2_increment.json \
-    --fm-label-csv    data/labels/ma_postcut_scored.csv
+    --fm-label-csv    data/labels/ma_postcut_scored.csv --seeds 10
 ```
 
 Expected (with the released `tunejury.pt`, md5 `0524e60900e5ee3c4046e599f613b466`):
 
 Anchor calibration (A row):
-- K=0:   `0.551 ± 0.020`
-- K=3:   `0.565 ± 0.025`
-- K=10:  `0.570 ± 0.025`
-- K=30:  `0.581 ± 0.020` (+3.0 pp over K=0)
-- K=100: `0.600 ± 0.026` (+4.9 pp over K=0)
-- K=250: `0.610 ± 0.016` (saturation, +5.9 pp over K=0)
+- K=0:   `0.529 ± 0.014`
+- K=3:   `0.536 ± 0.021`
+- K=10:  `0.554 ± 0.031`
+- K=30:  `0.567 ± 0.027` (+3.8 pp over K=0)
+- K=100: `0.599 ± 0.018` (+7.0 pp over K=0)
+- K=250: `0.598 ± 0.018`
+- K=399: `0.614 ± 0.019` (calibration-half cap, +8.5 pp over K=0)
 
 Retraining from scratch (R row, bench-clean ∪ K added pairs):
-- K=0:   `0.556 ± 0.017`
-- K=3:   `0.548 ± 0.020`
-- K=10:  `0.541 ± 0.023`
-- K=30:  `0.561 ± 0.024`
-- K=100: `0.556 ± 0.020`
-- K=250: `0.570 ± 0.035`
+- K=0:   `0.552 ± 0.026`
+- K=3:   `0.553 ± 0.032`
+- K=10:  `0.542 ± 0.025`
+- K=30:  `0.555 ± 0.012`
+- K=100: `0.549 ± 0.014`
+- K=250: `0.569 ± 0.016`
+- K=399: `0.564 ± 0.021`
 
-Data-efficiency: anchor at K=10 (0.570) already matches retraining at K=250 (0.570); anchor at K=30 (0.581) exceeds retraining's K=250 saturation, at least ~25× data-efficiency edge over the swept K-grid.
+Data-efficiency: anchor at K=30 (0.567) reaches retraining's best swept value (0.569 at K=250); anchor at K=100 (0.599) exceeds it by 3.1 pp with 2.5× fewer added pairs.
 
 Feb-Mar β_s on April (cross-month, Table `cross_month`):
 - K=0 raw on April: `0.640` (released ckpt already adequate on April without calibration)
 - K=30 cross-month: `0.611 ± 0.035` (a ~2.9 pp **regression** vs raw: per-system biases from Feb-Mar do not transfer at small K)
 - K=598 cross-month: `0.642 ± 0.012` (saturates near raw)
+- K=799 cross-month (full pool): `0.645` (deterministic; matches raw)
 - Within-April 50/50 sanity (n_test=199, 10 seeds): flat across K (raw 0.634, K=200 0.633)
 
 Per-system breakdown reveals month-over-month drift: Sonauto v3 gains +19 pp, Lyria-3-30s +10 pp, Lyria-3-Pro preview +5.5 pp, MusicGen-medium +3.4 pp, Magenta-RT flat; Elevenlabs loses -5.8 pp, ACE-Step -2.0 pp, Sonauto v2 -0.6 pp. Aggregate effect cancels.

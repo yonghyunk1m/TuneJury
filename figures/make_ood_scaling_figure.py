@@ -126,26 +126,32 @@ def main():
         ax_a.plot(x_r, m_r, "-o", color=COLOR_R, lw=2.5, ms=8, mfc=COLOR_R, mec="white",
                   label=r"Retraining (bench-clean $\cup$ $K$ added pairs)")
 
-        r_sat = m_r[-1]
-        # Compare at the displayed precision (0.1pp): a 57.0% vs 57.0% tie counts as
-        # a match rather than failing on a sub-noise (~1e-7) float difference.
+        # compare against retraining's best swept value
+        i_best_r = int(np.argmax(m_r))
+        r_sat = m_r[i_best_r]
         i_match = next((i for i, am in enumerate(m_a) if round(am, 3) >= round(r_sat, 3) and ks_a[i] > 0), None)
         if i_match is not None:
             k_anchor_match = int(ks_a[i_match])
-            k_retrain_sat = int(ks_r[-1])
+            k_retrain_sat = int(ks_r[i_best_r])
             ratio = max(1, round(k_retrain_sat / max(k_anchor_match, 1)))
             ax_a.plot([i_match], [m_a[i_match]], "s", ms=14, mfc="none",
                       mec=COLOR_A, mew=2.0, zorder=5)
-            ax_a.plot([x_r[-1]], [r_sat], "o", ms=14, mfc="none",
+            ax_a.plot([x_r[i_best_r]], [r_sat], "o", ms=14, mfc="none",
                       mec=COLOR_R, mew=2.0, zorder=5)
             from matplotlib.patches import FancyArrowPatch
-            arc = FancyArrowPatch((i_match, m_a[i_match]), (x_r[-1], r_sat),
+            arc = FancyArrowPatch((i_match, m_a[i_match]), (x_r[i_best_r], r_sat),
                                   connectionstyle="arc3,rad=-0.6",
                                   arrowstyle="-", color="black", lw=1.1, zorder=4)
             ax_a.add_patch(arc)
-            label_x = (i_match + x_r[-1]) / 2
+            label_x = (i_match + x_r[i_best_r]) / 2
             label_y = max(m_a) + 0.060
-            tag = f"~{ratio}× data efficient" if ratio >= 2 else "matches retraining"
+            gain = round((m_a[i_match] - r_sat) * 100 + 1e-9, 1)
+            if ratio >= 2 and gain >= 1.0:
+                tag = f"+{gain} pp with {k_retrain_sat}\u2192{k_anchor_match} pairs"
+            elif ratio >= 2:
+                tag = f"~{ratio}\u00d7 data efficient"
+            else:
+                tag = "matches retraining"
             ax_a.text(label_x, label_y, tag,
                       ha="center", va="center", fontsize=10.5, fontweight="bold",
                       bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="black", lw=0.8),
@@ -161,7 +167,7 @@ def main():
     ax_a.set_xlabel(r"$K$ calibration pairs (Feb-Mar slice)")
     ax_a.set_ylabel("Pairwise agreement on held-out test")
     ax_a.set_ylim(*YLIM)
-    ax_a.set_title(r"(a) Feb-Mar 50/50 split, $n_{\rm test}{=}299$, 5 seeds", fontsize=11)
+    ax_a.set_title(r"(a) Feb-Mar 50/50 split, $n_{\rm test}{=}400$, 5 seeds", fontsize=11)
     ax_a.legend(loc="lower right", fontsize=8.5, framealpha=0.95)
     ax_a.grid(True, alpha=0.3)
     ax_a.spines["top"].set_visible(False)
@@ -174,7 +180,7 @@ def main():
     if cross is not None and ax_b is not None:
         cross_key = "cross_month" if "cross_month" in cross else "cross_month_febmar_to_april"
         ks_x_all, m_x_all, lo_x_all, hi_x_all = mean_ci(cross[cross_key])
-        keep = ks_x_all <= 598
+        keep = ks_x_all <= 799
         ks_x = ks_x_all[keep]; m_x = m_x_all[keep]
         lo_x = lo_x_all[keep]; hi_x = hi_x_all[keep]
         x_x = np.arange(len(ks_x))

@@ -2,7 +2,7 @@
 
 Trains a TuneJury-style head from scratch on
    bench_clean.train (canonical 571 MA pairs)
-   plus Feb-Mar (598)
+   plus Feb-Mar (799)
    plus April (397)
 and evaluates on three held-out partitions: bench_clean.test, Feb-Mar
 held-out, April held-out. Used to back the 'no catastrophic forgetting'
@@ -12,7 +12,6 @@ Inputs:
   --feat-dir-fm        Feb-Mar (incl. bench-clean) feature cache
   --feat-dir-apr       April feature cache
   --bench-split        bench_clean split json (train/valid/test UUIDs)
-  --increment-split    v2 increment split json (Feb-Mar post-cutoff UUIDs)
   --fm-label-csv       CSV labels for Feb-Mar
 """
 from __future__ import annotations
@@ -133,13 +132,11 @@ def main() -> None:
     parser.add_argument("--feat-dir-fm", required=True)
     parser.add_argument("--feat-dir-apr", required=True)
     parser.add_argument("--bench-split", required=True)
-    parser.add_argument("--increment-split", required=True)
     parser.add_argument("--fm-label-csv", required=True)
     parser.add_argument("--seeds", type=int, default=3)
     args = parser.parse_args()
 
     bc = json.loads(Path(args.bench_split).read_text())
-    incr = json.loads(Path(args.increment_split).read_text())
     fm_rows = list(csv.DictReader(open(args.fm_label_csv)))
     fm_label = {r["battle_id"]: (1.0 if r["preference"] == "A" else 0.0) for r in fm_rows}
 
@@ -150,7 +147,7 @@ def main() -> None:
         p = feat_fm / f"{u}.pt"
         if p.exists():
             cache[u] = load_pt(p)
-    for u in incr["new_uuids"]:
+    for u in fm_label:
         p = feat_fm / f"{u}.pt"
         if p.exists():
             cache[u] = load_pt(p)
@@ -160,7 +157,8 @@ def main() -> None:
         apr_uuids.append(p.stem)
     print(f"cache: {len(cache)} pairs")
 
-    fm_in_v2 = [u for u in incr["new_uuids"] if u in fm_label and u in cache]
+    # full 799-pair Feb-Mar pool from the label CSV
+    fm_in_v2 = [u for u in fm_label if u in cache]
     print(f"Feb-Mar in v2 universe: {len(fm_in_v2)}")
     print(f"April features: {len(apr_uuids)}")
 
@@ -177,16 +175,16 @@ def main() -> None:
     conditions = {
         "A: bench_clean only (571)":
             lambda: bc["train"],
-        "B: bench_clean + Feb-Mar (571+598)":
+        "B: bench_clean + Feb-Mar (571+799)":
             lambda: bc["train"] + fm_in_v2,
         "C: bench_clean + April only (571+397)":
             lambda: bc["train"] + apr_uuids,
-        "D: bench_clean + FM + Apr (571+995)":
+        "D: bench_clean + FM + Apr (571+1196)":
             lambda: bc["train"] + fm_in_v2 + apr_uuids,
     }
     test_sets = {
         "bench_clean.test": bc["test"],
-        "Feb-Mar (598)": fm_in_v2,
+        "Feb-Mar (799)": fm_in_v2,
         "April (397)": apr_uuids,
     }
 

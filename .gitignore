@@ -68,3 +68,6 @@ checkpoints/*.safetensors
 .cache/
 *.cache
 figures/texput.log
+!data/music_arena_uuids.txt
+!data/music_arena_pool/
+!data/music_arena_pool/battles.json

@@ -231,16 +231,18 @@ python data/prepare_songeval_pairs.py \
 
 CMI-RewardBench releases 1,340 `battle_uuid`s drawn from Music Arena as its test split. We remove all 1,340 from our Music Arena pool (train, val, held-out test) so TuneJury is item-level disjoint from the CMI-RewardBench Music Arena split.
 
+Vote policy (paper §3): decisive `A`/`B` votes and `TIE` are retained (`TIE` takes a soft label of 0.5 downstream); `BOTH_BAD` and missing-audio battles are dropped. Both inputs are committed, so this step runs from a fresh checkout:
+
 ```bash
 python data/filter_music_arena_bench_clean.py \
-    --music-arena-root /path/to/music_arena \
-    --cmi-bench-uuid-list /path/to/cmi_rewardbench/music_arena_uuids.txt \
+    --music-arena-root data/music_arena_pool \
+    --cmi-bench-uuid-list data/music_arena_uuids.txt \
     --out-pool data/music_arena_bench_clean.json
 ```
 
-`music_arena_uuids.txt` is the newline-delimited list of 1,340 `battle_uuid`s from the upstream CMI-RewardBench release (see §5.0 for download URLs: https://github.com/Haiwen-Xia/CMI-RewardBench). The repository does **not** ship this file. For reviewers who only want to reproduce the anchor calibration in §10, the downstream split JSON `data/splits/MusicArena-random_split_bench_clean.json` is already committed, so this filtering step is optional for that path.
+`data/music_arena_uuids.txt` is the newline-delimited list of 1,340 `battle_uuid`s from the upstream CMI-RewardBench release (provenance: https://github.com/Haiwen-Xia/CMI-RewardBench), and `data/music_arena_pool/battles.json` carries the 2,039-battle 2025-07 to 2026-01 window pool metadata (uuid, vote, systems, prompt; audio not included).
 
-Expected: all 1,340 `battle_uuid`s found in the raw Music Arena pool; 131 of those land in our internal Music Arena test (which then shrinks to 74 pairs, §3 Table footnote).
+Expected report: `matched = 1340` (match rate 1.0), `kept_after_filter = 699` (`kept_tie = 515`, `kept_decisive = 184`). The kept `battle_uuid` set equals the union of `data/splits/MusicArena-random_split_bench_clean.json` (571/54/74) exactly; 131 removed uuids land in our internal Music Arena test, which shrinks to 74 pairs (§3 Table footnote).
 
 ### 2.3 Feature extraction
 

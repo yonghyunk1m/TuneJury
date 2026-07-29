@@ -94,7 +94,7 @@ calibrator = AnchorCalibrator(l2=1.0)
 # 1) Score each anchor pair's two audios with the frozen TuneJury.
 # 2) Pass tuples (score_a, score_b, system_a, system_b, y) where
 #    y = 1 if human voters preferred A, else 0 (ties excluded).
-# ~100 pairs per newly deployed system recovers ~5 pp at K=100; K=30 ~+2.5 pp.
+# ~100 pairs per newly deployed system recovers ~7 pp at K=100; K=30 ~+3.8 pp.
 anchor_records = []
 for audio_a, audio_b, prompt, sys_a, sys_b, y in anchor_pairs:
     score_a = scorer.score(audio_a, prompt)

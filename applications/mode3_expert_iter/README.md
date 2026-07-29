@@ -13,7 +13,7 @@ We choose expert iteration over diffusion-style policy-gradient methods (DDPO, G
 
 ## Headline result
 
-On the SDD-100 prompt set, with the FluxAudio-S inference settings (prompt prepended by `"high quality instrumental music, "`, CFG 4.5, 25 Euler steps, no post-processing), the paper reports a three-LR sweep mapping the reward-fidelity Pareto frontier (Table 5 bottom panel):
+On the SDD-100 prompt set, with the FluxAudio-S inference settings (prompt prepended by `"high quality instrumental music, "`, CFG 4.5, 25 Euler steps, no post-processing), the paper reports a three-LR sweep mapping the reward-fidelity Pareto frontier (Table 4 bottom panel):
 
 | Checkpoint | Reward | MAD | CLAP score | Win |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ On the SDD-100 prompt set, with the FluxAudio-S inference settings (prompt prepe
 | lr $5{\times}10^{-6}$ | $+0.107$ ($+0.369$) | $2.041$ ($+0.284$) | $0.1195$ ($+0.027$) | 73/100 |
 | lr $10^{-5}$ (aggressive) | $+0.154$ ($+0.416$) | $2.427$ ($+0.669$) | $0.1155$ ($+0.023$) | 75/100 |
 
-Parenthesized values are the change from the baseline, computed before rounding (matching paper Table 5).
+Parenthesized values are the change from the baseline, computed before rounding (matching paper Table 4).
 
 MAD here is $-\ln(\text{MAUVE})$ on MERT-v1-330M embeddings against SDD-706 (lower means closer to the reference, aligning with FAD's direction), so positive $\Delta$MAD indicates drift away from SDD-706, paired with the reward lift along the sweep. Headline aggressive-LR result: mean reward gain ${+}0.416$ (75/100 improved), MAD drift ${+}0.669$, CLAP score approximately flat at a small positive offset (${+}0.023$). The divergence between reward and distributional fidelity (MAD) along the LR sweep is the classic reward-exploitation signature (Gao 2023). CLAP scores use the unprefixed SDD captions, matching the Mode 2 `compute_clap_delta.py` convention. Among the swept rates, $5{\times}10^{-6}$ is the most favorable trade-off: more than 2× reward lift over $10^{-6}$ at essentially the same MAD cost. We do not claim this is the global Pareto optimum, only the best of the three swept points. Practitioners using Mode 3 should layer a distributional-fidelity or alignment side metric on top of the reward signal.
 
@@ -63,4 +63,4 @@ python mad_compute.py \
     --out_json     mad_mode3_summary.json
 ```
 
-Requires `pip install mauve-text`. Each `--*_dir` should contain ~100 wav files (one per SDD-100 prompt, generated with CFG 4.5 + 25 Euler steps, no post-processing) consistent with the inference settings used to produce the Table 5 numbers.
+Requires `pip install mauve-text`. Each `--*_dir` should contain ~100 wav files (one per SDD-100 prompt, generated with CFG 4.5 + 25 Euler steps, no post-processing) consistent with the inference settings used to produce the Table 4 numbers.

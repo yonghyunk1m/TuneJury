@@ -30,16 +30,16 @@
 
 ---
 
-> **TL;DR.** TuneJury is an **open, instance-level pairwise reward model** for text-to-music. The released checkpoint is a 2.8M-parameter MLP head over frozen LAION-CLAP-Music + MERT-v1-330M embeddings, trained on ~17.5K human-rated A vs. B pairs from four open sources **without pseudo-label augmentation**. It scores a single (text, audio) pair, drives Mode 1 best-of-N selection, Mode 2 latent optimization (DITTO-style), and Mode 3 expert-iteration post-training, and includes **anchor calibration** to recover ~5 pp of OOD agreement on newly released generators with ~100 calibration pairs and no retraining.
+> **TL;DR.** TuneJury is an **open, instance-level pairwise reward model** for text-to-music. The released checkpoint is a 2.8M-parameter MLP head over frozen LAION-CLAP-Music + MERT-v1-330M embeddings, trained on ~17.6K human-rated A vs. B pairs from four open sources **without pseudo-label augmentation**. It scores a single (text, audio) pair, drives Mode 1 best-of-N selection, Mode 2 latent optimization (DITTO-style), and Mode 3 expert-iteration post-training, and includes **anchor calibration** to recover ~7 pp of OOD agreement on newly released generators with ~100 calibration pairs and no retraining.
 
 ## Highlights
 
 |  |  |
 |---|---|
 | **Pairwise accuracy** | 0.7086 on 2,035 held-out non-tie pairs (expected calibration error 0.0339) |
-| **Training pairs** | ~17.5K human-rated training pairs from four open sources (Music Arena · MusicPrefs · AIME · SongEval) |
+| **Training pairs** | ~17.6K human-rated training pairs from four open sources (Music Arena · MusicPrefs · AIME · SongEval) |
 | **Parameters (head only)** | 2.8 M MLP over frozen 2,048-d (CLAP audio 512 + CLAP text 512 + MERT 1,024) |
-| **Anchor calibration** | ~5 pp recovery on the Feb-Mar post-cutoff Music Arena slice with ~100 calibration pairs (no retraining) |
+| **Anchor calibration** | ~7 pp recovery on the Feb-Mar post-cutoff Music Arena slice with ~100 calibration pairs (no retraining) |
 | **Mode 1 best-of-N** | Monotone reward gain through N=32 across MusicGen-medium/large, AudioLDM2-music, and ACE-Step Turbo Continuous |
 | **Mode 2 latent optimization (DITTO)** | +0.25 on SAO-small (n=30) and +1.56 on TangoFlux (n=100) |
 | **Mode 3 expert iteration** | Mean reward lift +0.17 / +0.37 / +0.42 across LR 1e-6 / 5e-6 / 1e-5 (3-point sweep); aggressive end at 75/100 prompts trades fidelity for reward |
@@ -146,10 +146,10 @@ See [`docs/reproducing.md`](docs/reproducing.md) for the end-to-end pipeline. He
 | §4.1 (Calibration) | 0.7086 pairwise accuracy, ECE 0.0339 on 2,035 non-tie test pairs | `python -m eval.internal --checkpoint checkpoints/tunejury.pt --features-dir data/processed_features --test-ids data/splits/test.txt` |
 | §4.2 / Table `head_to_head` | Head-to-head against PAM score, Audiobox-Aesthetics, SongEval-RM, CMI-RM, and MuQ-Eval on CMI-RewardBench | `python -m eval.cmi_rewardbench --checkpoint checkpoints/tunejury.pt --bench-root /path/to/CMI-RewardBench --prompt-protocol with`<br/>MuQ-Eval baseline: `python applications/baselines/muqeval_a1.py` |
 | §5.1 / Fig. 3 | Mode 1 best-of-N sweep on 4 backbones (N ∈ {1, 2, 4, 8, 16, 32}) | see [`applications/mode1_bon/README.md`](applications/mode1_bon/README.md) |
-| §5.2 / Table 5 (top) | Mode 2 DITTO: +0.25 on SAO-small, +1.56 on TangoFlux | `python applications/mode2_ditto/sao_small.py` / `tangoflux_ditto.py` |
-| §5.3 / Table 5 (bottom) | Mode 3 expert iter: ΔRwd +0.17 / +0.37 / +0.42 across LR 1e-6 / 5e-6 / 1e-5; ΔMAD +0.293 / +0.284 / +0.669 against SDD-706 | `python applications/mode3_expert_iter/run.py` |
-| §6 / §A.D | Anchor calibration: ~100 pairs recover ~5 pp OOD agreement; K=10 anchor matches K=250 retrain (~25× data-efficient on the swept K grid) | `python applications/anchor_calibration/run_experiment.py` |
-| §A.E (probes) | Per-system ρ (AIME +0.98, MusicPrefs +0.96), vocal-vs-instrumental gap, popularity probe | see [`applications/probes/README.md`](applications/probes/README.md) |
+| §5.2 / Table 4 (middle) | Mode 2 DITTO: +0.25 on SAO-small, +1.56 on TangoFlux | `python applications/mode2_ditto/sao_small.py` / `tangoflux_ditto.py` |
+| §5.3 / Table 4 (bottom) | Mode 3 expert iter: ΔRwd +0.17 / +0.37 / +0.42 across LR 1e-6 / 5e-6 / 1e-5; ΔMAD +0.293 / +0.284 / +0.669 against SDD-706 | `python applications/mode3_expert_iter/run.py` |
+| §6 / §A.D | Anchor calibration: ~100 pairs recover ~7 pp OOD agreement; anchor overtakes the best retraining point (K=250) by +3.1 pp with 2.5× fewer pairs | `python applications/anchor_calibration/run_experiment.py` |
+| §A.F (probes) | Per-system ρ (AIME +0.98, MusicPrefs +0.96), vocal-vs-instrumental gap, popularity probe | see [`applications/probes/README.md`](applications/probes/README.md) |
 
 ## Released reward scores (~219K tracks across 7 datasets)
 

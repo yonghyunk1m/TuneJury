@@ -1,6 +1,6 @@
 # Mode 2: Inference-time latent optimization (DITTO-style)
 
-Reproduces Section 5.2 of the paper (Table 5 top panel).
+Reproduces Section 5.2 of the paper (Table 4 middle panel).
 
 We route the frozen TuneJury reward back into the sampler in DITTO style on two backbones. For both SAO-small and TangoFlux we run full 8-step rectified-flow sampler backprop with Adam on the noise tensor (5 outer iterations, lr 0.05) against the negative reward. Base weights stay frozen. AudioLDM2-music is omitted: its 50-step denoising trajectory exceeds the full-backprop memory budget on our hardware, and partial late-stage backprop on only the final few steps produced perceptually muted reward lifts.
 
@@ -13,7 +13,7 @@ The asymmetric prompt counts (SAO-small n=30, TangoFlux n=100) reflect a reprodu
 | TangoFlux (515 M, n=100) baseline | $-0.978$ | $4.263$ | $0.1501$ | -- |
 | &nbsp;&nbsp;+ DITTO | $+0.578$ ($+1.557$) | $2.048$ ($-2.214$) | $0.1933$ ($+0.043$) | 100/100 |
 
-Parenthesized values are the change from the baseline, computed before rounding (matching paper Table 5).
+Parenthesized values are the change from the baseline, computed before rounding (matching paper Table 4).
 
 MAD is reported as $-\ln(\mathrm{MAUVE})$ against the SDD-706 reference distribution (Huang et al., 2025); range $[0,\infty)$, lower is closer to the reference. DITTO lifts mean TuneJury reward on both backbones (${+}0.245$ on SAO-small, ${+}1.557$ on TangoFlux), and the lift is larger on the backbone whose baseline reward is lower (TangoFlux from ${-}0.978$ vs.\ SAO-small from ${+}0.159$). The two side metrics split per backbone. On TangoFlux MAD against SDD-706 drops sharply (${-}2.214$) and the CLAP score rises (${+}0.043$): DITTO rescues a low-reward backbone toward audio that is closer to SDD-706 and better aligned with the text prompt, a win-win pattern with no visible reward exploitation. On SAO-small both side metrics regress (MAD ${+}0.500$, CLAP ${-}0.007$): the backbone already produces audio at near-zero reward at baseline (${+}0.159$), and DITTO's TuneJury reward gain (${+}0.245$) comes at the cost of distribution and alignment drift, the classic three-axis reward-exploitation pattern. The explicit Pareto trade-off in Mode 3 (Section 5.3) is a more controlled demonstration of the reward-fidelity tension across a learning-rate sweep.
 

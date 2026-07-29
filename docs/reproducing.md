@@ -225,7 +225,7 @@ python data/prepare_songeval_pairs.py \
     --mean-gap 0.5
 ```
 
-`--mean-gap 0.5` reproduces the paper's filter (mean across the 5 aesthetic axes differs by ≥ 0.5; higher-rated side labeled preferred). Yields 3,760 pairs (paper §3 Table 1).
+`--mean-gap 0.5` reproduces the paper's filter (mean across the 5 aesthetic axes differs by ≥ 0.5; higher-rated side labeled preferred). Yields 3,760 pairs (paper §3 Table 2).
 
 ### 2.2 Music Arena bench-clean filtering
 
@@ -430,7 +430,7 @@ python -m eval.internal_per_dataset \
 
 Expected: in-mix lift of +0.029 (MusicPrefs) to +0.093 (SongEval) across the four sources.
 
-The full train-by-test matrix in paper Table 3 (every leave-out checkpoint on every per-dataset test split, including the off-diagonal cells) is reproduced by:
+The full train-by-test matrix in the paper's Appendix D per-dataset table (every leave-out checkpoint on every per-dataset test split, including the off-diagonal cells) is reproduced by:
 
 ```bash
 python -m eval.loo_matrix \
@@ -478,7 +478,7 @@ CMI-RewardBench (Ma et al. 2026, arXiv:2603.00610) is an *external* benchmark an
 | CMI-Pref pseudo (110k) | https://huggingface.co/datasets/HaiwenXia/cmi-pref-pseudo |
 | License | CC-BY-NC-SA |
 
-The four CMI-RewardBench splits used by §4.2 / Table 4 are:
+The four CMI-RewardBench splits used by §4.2 / Table 3 are:
 
 - **PAM** (500 clips, musicality MOS regression): from Manco et al., redistributed in the CMI-RewardBench release.
 - **MusicEval** (413 clips, musicality MOS regression): from Liu et al.
@@ -758,7 +758,7 @@ python compute_clap_delta.py \
 
 AudioLDM2-music is omitted from Mode 2: its 50-step denoising trajectory exceeds the full-backprop memory budget on our hardware, and partial late-stage backprop on only the final few steps produced perceptually muted reward lifts (paper §5.2).
 
-Expected (Table 5, top panel):
+Expected (Table 4, middle panel):
 - SAO-small (n=30): `+0.159 → +0.404` (Δreward `+0.245`, ΔMAD `+0.500`, ΔCLAP `−0.007`, 19/30)
 - TangoFlux (n=100): `−0.978 → +0.578` (Δreward `+1.557`, ΔMAD `−2.214`, ΔCLAP `+0.043`, 100/100)
 
@@ -777,7 +777,7 @@ python run.py \
     --n_candidates 900 --iterations 5000 --lr 1e-5 --batch_size 16
 ```
 
-Paper Table 5 (bottom panel) reports a three-LR sweep mapping the reward-fidelity Pareto frontier (baseline reward $-0.262$ on FluxAudio-S). MAD is reported as $-\ln(\mathrm{MAUVE})$ per Huang et al. 2025; range $[0, \infty)$, **lower is closer** to the SDD-706 reference distribution, so $\Delta$MAD $> 0$ here indicates increased divergence from reference (a fidelity cost).
+Paper Table 4 (bottom panel) reports a three-LR sweep mapping the reward-fidelity Pareto frontier (baseline reward $-0.262$ on FluxAudio-S). MAD is reported as $-\ln(\mathrm{MAUVE})$ per Huang et al. 2025; range $[0, \infty)$, **lower is closer** to the SDD-706 reference distribution, so $\Delta$MAD $> 0$ here indicates increased divergence from reference (a fidelity cost).
 
 | LR | After | $\Delta$Rwd | $\Delta$MAD | $\Delta$CLAP | Win |
 |---|---|---|---|---|---|
@@ -785,7 +785,7 @@ Paper Table 5 (bottom panel) reports a three-LR sweep mapping the reward-fidelit
 | $5{\times}10^{-6}$         | $+0.107$ | $+0.369$ | $+0.284$ | $+0.027$ | 73/100 |
 | $10^{-5}$ (aggressive)     | $+0.154$ | $+0.416$ | $+0.669$ | $+0.023$ | 75/100 |
 
-Multi-round expert iteration at LR $10^{-6}$ (paper Table 5, Appendix H). $\Delta$MAD is cumulative from the FluxAudio-S baseline. R1 matches the single-round LR $10^{-6}$ row above.
+Multi-round expert iteration at LR $10^{-6}$ (paper Table 4, Appendix H). $\Delta$MAD is cumulative from the FluxAudio-S baseline. R1 matches the single-round LR $10^{-6}$ row above.
 
 | Round | $\Delta$Rwd (cumulative) | $\Delta$MAD (cumulative) |
 |---|---|---|
@@ -804,7 +804,7 @@ The FluxAudio-S backbone checkpoint and the MeanAudio training framework are ext
 3. `run.py` in this repo handles candidate scoring and Top-K filtering; the actual gradient-update step runs in the MeanAudio repo. `run.py` prints the exact MeanAudio entry-point commands at the end of each invocation.
 4. The `--score 4.5` MeanAudio flag corresponds to the paper's "CFG 4.5" knob; `--cfg 2.5` is a secondary CFG-rescale kept at MeanAudio's default at inference time.
 
-Per-round candidate manifests (per-candidate prompt + reward) for the LR sweep are committed at `applications/mode3_expert_iter/mad_unified.json` for audit (paper Table 5 was regenerated against these). SDD-706 reference audio for the MAD metric is the same one prepared in §2.5.
+Per-round candidate manifests (per-candidate prompt + reward) for the LR sweep are committed at `applications/mode3_expert_iter/mad_unified.json` for audit (paper Table 4 was regenerated against these). SDD-706 reference audio for the MAD metric is the same one prepared in §2.5.
 
 ---
 

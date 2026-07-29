@@ -4,7 +4,7 @@ The released TuneJury produces a scalar reward r(x) per (prompt, audio).
 On generators not represented in the training mix, the reward exhibits a
 systematic per-generator additive bias (see paper §A.D). We model:
 
-    P(a wins) = sigmoid( (r(a) - beta_{system(a)}) - (r(b) - beta_{system(b)}) )
+    P(a wins) = sigmoid( (s(a) - beta_{system(a)}) - (s(b) - beta_{system(b)}) )
 
 and estimate {beta_s} by L-BFGS maximum likelihood with TuneJury's margin
 as offset. Fitting from K anchor pairs is ~ms; no neural training.

@@ -24,7 +24,7 @@ post-cutoff Music Arena slice. Diagnosis (Appendix D, `app:postcut_decomposition
 Freeze the released TuneJury. Treat its score `r(x)` as the offset in a
 Bradley–Terry model with a single per-system scalar bias `β_s`:
 
-    P(a wins) = sigmoid( (r(a) - β_{system(a)}) - (r(b) - β_{system(b)}) )
+    P(a wins) = sigmoid( (s(a) - β_{system(a)}) - (s(b) - β_{system(b)}) )
 
 Fit `{β_s}` by ℓ₂-regularized maximum-likelihood logistic regression on `K`
 anchor preference pairs from the new distribution (L-BFGS, λ=1.0, < 1 s of CPU).

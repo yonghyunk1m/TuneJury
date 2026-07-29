@@ -148,7 +148,7 @@ See [`docs/reproducing.md`](docs/reproducing.md) for the end-to-end pipeline. He
 | §5.1 / Fig. 3 | Mode 1 best-of-N sweep on 4 backbones (N ∈ {1, 2, 4, 8, 16, 32}) | see [`applications/mode1_bon/README.md`](applications/mode1_bon/README.md) |
 | §5.2 / Table 4 (middle) | Mode 2 DITTO: +0.25 on SAO-small, +1.56 on TangoFlux | `python applications/mode2_ditto/sao_small.py` / `tangoflux_ditto.py` |
 | §5.3 / Table 4 (bottom) | Mode 3 expert iter: ΔRwd +0.17 / +0.37 / +0.42 across LR 1e-6 / 5e-6 / 1e-5; ΔMAD +0.293 / +0.284 / +0.669 against SDD-706 | `python applications/mode3_expert_iter/run.py` |
-| §6 / §A.D | Anchor calibration: ~100 pairs recover ~7 pp OOD agreement; anchor overtakes the best retraining point (K=250) by +3.1 pp with 2.5× fewer pairs | `python applications/anchor_calibration/run_experiment.py` |
+| §6 / §A.D | Anchor calibration: ~100 pairs recover ~7 pp OOD agreement; anchor overtakes the best retraining point (K=250) by +3.1 pp with 2.5× fewer pairs | `python -m applications.anchor_calibration.run_experiment` |
 | §A.F (probes) | Per-system ρ (AIME +0.98, MusicPrefs +0.96), vocal-vs-instrumental gap, popularity probe | see [`applications/probes/README.md`](applications/probes/README.md) |
 
 ## Released reward scores (~219K tracks across 7 datasets)

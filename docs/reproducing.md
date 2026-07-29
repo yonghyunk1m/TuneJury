@@ -710,7 +710,7 @@ python mpcd_diagnostic.py \
 Expected (Section 5.1 + Appendix G):
 - Reward strictly monotone in N for all 4 backbones through N=32 (`tab:bon_saturation_4bb`)
 - Per-doubling gain narrows from `[+0.178, +0.291]` at N=4→8 to `[+0.060, +0.144]` at N=16→32; AudioLDM2-music saturates earliest (smallest gain +0.060 at N=16→32)
-- MAD on MERT: AudioLDM2 peaks at N=8, ACE-Step Turbo Continuous at N=16 (`tab:mad_mode1`)
+- MAD on MERT reaches its minimum at N=4 (ACE-Step Turbo Continuous), N=8 (AudioLDM2-music), and N=16 (both MusicGen variants), then rebounds by N=32
 - MPCD: AudioLDM2 +39%, ACE-Step Turbo Continuous +66% mean pairwise distance growth from N=1→32 (rules out mode collapse, `tab:mode1_diversity`)
 
 ---
@@ -724,7 +724,7 @@ Full instructions in [`applications/mode2_ditto/README.md`](../applications/mode
 - §1 Setup completed.
 - Two separate conda envs: `sao` (Stable Audio Open small, n=30 prompts) and `tangoflux` (TangoFlux, n=100 prompts). See §13. AudioLDM2 is **omitted** from Mode 2 (memory ceiling; see note below).
 - The `sao_small.py` entry-point monkey-patches `stable_audio_tools.generate_diffusion_cond` at import time to enable full-sampler backprop on the DITTO objective; no fork-and-pin is required.
-- **Version pin**: paper-reproducible behavior is verified against `stable-audio-tools==0.0.19` (May 2026 snapshot). Later releases exceed 24 GB at $n{=}100$ ($10$\,s $/$ $44.1$\,kHz, default CFG $6$); see paper §A `app:sao_caveat`. Pin via `pip install stable-audio-tools==0.0.19` if reproducing exact numbers.
+- **Version pin**: paper-reproducible behavior is verified against `stable-audio-tools==0.0.18` (May 2026 snapshot). Later releases exceed 24 GB at $n{=}100$ ($10$\,s $/$ $44.1$\,kHz, default CFG $6$); see paper §A `app:sao_caveat`. Pin via `pip install stable-audio-tools==0.0.18` if reproducing exact numbers.
 - Conditioning prompts are committed at `eval/prompts/sdd100.json`.
 
 Headline:
